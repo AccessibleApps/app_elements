@@ -48,6 +48,16 @@ class StartupTests(unittest.TestCase):
             registry.SetValueEx.assert_called_once_with(key, app.name, 0, registry.REG_SZ,
                 '"C:\\Python Install\\pythonw.exe" "C:\\My Apps\\Example\\main.pyw"')
 
+    def test_extra_arguments_follow_the_executable(self):
+        with load_component("app_elements.startup") as (component, app, modules):
+            registry = modules["winreg"]
+            key = self.registry_key(registry, "CreateKeyEx")
+            modules["platform_utils.paths"].is_frozen.return_value = True
+            modules["platform_utils.paths"].get_executable.return_value = r"C:\Program Files\Example\Example.exe"
+            component.set_startup(True, arguments=("--tray",))
+            registry.SetValueEx.assert_called_once_with(key, app.name, 0, registry.REG_SZ,
+                                                       '"C:\\Program Files\\Example\\Example.exe" --tray')
+
     def test_disabling_deletes_only_this_application_value(self):
         with load_component("app_elements.startup") as (component, app, modules):
             registry = modules["winreg"]

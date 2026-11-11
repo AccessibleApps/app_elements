@@ -47,12 +47,17 @@ def get_startup():
     return False
 
 
-def set_startup(value):
+def set_startup(value, arguments=()):
+    """Register or remove this application in the user's Run key.
+
+    ``arguments`` are appended to the registered command line, for example
+    ``("--tray",)`` to start hidden in the notification area at login.
+    """
     if value:
-        arguments = [paths.get_executable()]
+        command_line = [paths.get_executable(), *arguments]
         if not paths.is_frozen():
-            arguments.insert(0, sys.executable)
-        command = subprocess.list2cmdline(arguments)
+            command_line.insert(0, sys.executable)
+        command = subprocess.list2cmdline(command_line)
         with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as key:
             winreg.SetValueEx(key, application.name, 0, winreg.REG_SZ, command)
     else:
